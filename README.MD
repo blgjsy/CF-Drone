@@ -22,6 +22,7 @@
   * 远程执行无人机上的任意 CLI 命令，语法与串口完全一致；长输出走分片并在缺片时自动补发
   * 自动日志：`%USERPROFILE%\.ESP32-Drone-Data\`（会话日志、遥测 CSV、命令行历史、向导记录）
 * `flix/` —— 早期飞控固件，保留但不再是维护重点
+* `CF-Drone` —— 早期飞控固件，保留但不再是维护重点
 * `huojianfeikong/` —— 早期第三方代码，不再维护
 
 **电路板**：[ESP32 mini plane（立创开源）](https://oshwhub.com/malagis/esp32-mini-plane)
@@ -39,21 +40,18 @@
 
 * 电路板开源：[oshwhub.com/malagis/esp32-mini-plane](https://oshwhub.com/malagis/esp32-mini-plane)
 * 本项目仓库：[github.com/blgjsy/CF-Drone](https://github.com/blgjsy/CF-Drone)
-* 早期参考：[songge8/CF-Drone](https://github.com/songge8/CF-Drone)（琛光 E1_MINI）
 
 ## 快速开始
 
-### 地面站（推荐先跑这个，不需要硬件）
-
+### 地面站
 ```bash
 cd espnow_link
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 build\bin\espnow_gui.exe        # 窗口程序
-build\bin\protocol_tests.exe    # 协议自检（56 项）
 ```
 
-工具链用 w64devkit（`D:\wrj\w64devkit`）或任意 MSVC；没有任何第三方库依赖。
+工具链用 w64devkit 或任意 MSVC。
 
 ### flix 固件
 
@@ -82,23 +80,7 @@ Flix原始说明见 [flix/README.md](flix/README.md)、[flix/docs](flix/docs) �
 * 原 `CF-Drone/` 目录派生自 [songge8/CF-Drone](https://github.com/songge8/CF-Drone)，
   遵循 GPL-3.0-or-later 及其附加条款（著作权人：琛光科技 / CHERGLOWTECH），其具备一定参考价值，
   予以保留说明，本仓库的网页操控由DeepSeek重构，仅参考该项目
-  **该目录已经删除，本仓库不再包含这部分代码。**
-
-## 迁移说明
-
-* 早期本仓库同时维护 `CF-Drone/` 与 `flix/` 两个固件目录，现已统一以 `flix/` 为准。
-* 不再跟踪上游 `songge8/CF-Drone` 的更新。
 
 ## 更新
 
-更新日志见 [NOTICE](NOTICE) 与提交记录。
-
-## English
-
-* This repository is for personal learning only. Do not use the code directly in production.
-* Main firmware: [`flix/flix`](flix/flix). The old `CF-Drone/` folder is legacy and has been removed.
-* `flix/` is based on [okalachev/flix](https://github.com/okalachev/flix), which has no license attached;
-  authorization has been obtained from the original author and attribution is retained.
-* Bundled third-party libraries are MIT-licensed (FlixPeriph, MAVLink).
-* Original modifications are licensed under GPL-3.0-or-later.
-* In case of ambiguity between Chinese and English, the Chinese version prevails.
+更新日志见 提交记录。
