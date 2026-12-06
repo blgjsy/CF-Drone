@@ -1,15 +1,28 @@
 build/*
 
-*.hex
-*.elf
-build/
+**/*.hex
+**/*.elf
+**/*.bin
+**/build/
+ESP32-Drone/YaoKun_Drone/build/*
+ESP32-Drone/.*/
+ESP32-Drone/Firmware
 tools/log/
 tools/dist/
 *.egg-info/
 .core
 .libs
+**/*.png
+**/*.jpg
+**/.dsh_tmp
+**/*logs/
+**/*.log
+**/*.pdf
+**/*.csv
+espnow_link/run.out
+espnow_link/gui_selftest.txt
 # .vscode/*
-CF-Drone/*
+# CF-Drone/*
 !.vscode/settings.default.json
 !.vscode/c_cpp_properties.json
 !.vscode/tasks.json
@@ -18,3 +31,28 @@ CF-Drone/*
 !.vscode/intellisense.h
 
 !huojianfeikong/**/*
+
+# ---- 构建产物（CMake / Ninja / MSVC），任何位置都不入库 ----
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/build.ninja
+**/.ninja_deps
+**/.ninja_log
+**/compile_commands.json
+**/*.exe
+**/*.obj
+**/*.pdb
+**/*.ilk
+**/*.lib
+**/*.exp
+
+# ---- 地面站运行时生成的东西 ----
+espnow_link/logs/
+espnow_link/exports/
+espnow_link/telemetry_*.csv
+.ESP32-Drone-Data/
+
+# ---- Arduino IDE 在草图目录里留下的隐藏临时文件 ----
+# ESP32-Drone/**/.*
+ESP32-Drone/.*
