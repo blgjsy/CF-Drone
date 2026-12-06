@@ -54,6 +54,5 @@ espnow_link/telemetry_*.csv
 .ESP32-Drone-Data/
 
 # ---- Arduino IDE 在草图目录里留下的隐藏临时文件 ----
-# 形如 .failsafe.ino.33904.3bcbb3bb-....tmpdir（是目录，不是源码）
-ESP32-Drone/**/.*
+# ESP32-Drone/**/.*
 ESP32-Drone/.*
