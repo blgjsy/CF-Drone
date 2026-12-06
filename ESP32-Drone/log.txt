@@ -1,0 +1,196 @@
+17:13:49.291 -> ets Jul 29 2019 12:21:46
+17:13:49.291 -> 
+17:13:49.291 -> rst:0x1 (POWERON_RESET),boot:0x33 (SPI_FAST_FLASH_BOOT)
+17:13:49.291 -> configsip: 0, SPIWP:0xee
+17:13:49.333 -> clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+17:13:49.333 -> mode:DIO, clock div:1
+17:13:49.333 -> load:0x3fff0030,len:4876
+17:13:49.333 -> ho 0 tail 12 room 4
+17:13:49.333 -> load:0x40078000,len:16532
+17:13:49.333 -> load:0x40080400,len:3500
+17:13:49.333 -> entry 0x400805b4
+17:13:49.911 -> Boot...
+17:13:49.911 -> IDENTITY: ============================================
+17:13:49.911 -> IDENTITY:   微辣火龙果 2.0 飞控（耀坤自研飞控适配版） MildlySpicyDragon
+17:13:49.911 -> IDENTITY:   Version : v1.3-fk
+17:13:49.945 -> IDENTITY:   Board   : HLG 2.0 (ESP32 classic, single LED)
+17:13:49.945 -> IDENTITY:   Source  : 20260613
+17:13:49.945 -> IDENTITY:   Fork    : https://github.com/blgjsy/CF-Drone
+17:13:49.945 -> IDENTITY:   Built   : Nov 28 2026 17:07:51
+17:13:49.945 -> IDENTITY:   Author  : 硬件设计 微辣火龙果（malagis）· 固件适配 耀坤智联
+17:13:49.945 -> IDENTITY:   BiliBili : 微辣火龙果  https://space.bilibili.com/544479100
+17:13:49.978 -> IDENTITY:   OSHWHub  : 微辣火龙果  https://oshwhub.com/malagis/esp32-mini-plane
+17:13:49.978 -> IDENTITY:   Taobao   : 耀坤智联  https://shop35432590.taobao.com/
+17:13:49.978 -> IDENTITY:   GitHub   : https://github.com/YaoKunS/ESP32-Drone
+17:13:49.978 -> IDENTITY: ============================================
+17:13:49.978 -> [boot] 芯片 ESP32-D0WD-V3  核心 2  主频 240 MHz  Flash 4 MB  复位原因：上电复位
+17:13:49.978 -> [boot] 板型：PCB_HLG_V2（火龙果 HLG 2.0，引脚按厂家 V1.3 实测定义）
+17:13:50.011 -> [boot]       IMU: SPI 座 18/19/23/5（本板 9250 插这里）或 I2C 排母 21/22
+17:13:50.011 -> [boot]       电机 32/33/27/26  单灯 GPIO2  电压 35  蜂鸣器 25  激光 16/17
+17:13:50.011 -> [boot]       光流 SPI 12/13/14/15（GPIO12=MTDI 捆扎脚，见 Docs/eFuse 方案）
+17:13:50.011 -> [led] 单灯板型：LEDC attach 成功（GPIO2）
+17:13:50.043 -> [boot] led ok
+17:13:50.043 -> [boot] buzzer ok
+17:13:50.043 -> LEDC attach: 1 1 1 1
+17:13:50.043 -> [boot] motor ok
+17:13:50.043 -> [boot] imu begin
+17:13:50.043 -> IMU axis map: SPI 6500-family (WHO=0x70) -> swap + flipX + flipY
+17:13:50.043 -> MPU6500 WHO_AM_I=0x70
+17:13:50.078 -> Detected MPU6500/MPU9250 (SPI, 火龙果 2.0 的 IMU 插座)
+17:13:50.078 -> [boot] gyro calibrating
+17:13:50.078 -> Calibrating gyro... keep still
+17:13:51.102 -> [imu] 陀螺零偏已更新：-5.760 +0.676 +0.371 °/s（500/500 样本，静止波动 0.610 °/s）
+17:13:51.102 -> Gyro calibration done
+17:13:51.102 -> [imu] 校准后首帧：a=-0.001 -0.029 +1.057 g（模长 1.057） g=-0.00 -0.04 -0.07 °/s
+17:13:51.102 -> [boot] gyro done
+17:13:51.102 -> [boot] ahrs ok
+17:13:51.102 -> [boot] load params
+17:13:51.102 -> [boot] params ok
+17:13:51.102 -> [boot] ⚠ 调试模式：开启（禁用锁定）——跳过解锁检查与自动安全上锁
+17:13:51.142 -> [boot]    台架调试请务必拆桨；飞行前执行 debug off 恢复正常锁定
+17:13:51.142 -> [boot] sensors
+17:13:51.173 -> [tof] VL53L1X 初始化失败：I2C1（SDA=16 SCL=17）地址 0x29 无应答，检查模块是否插好、3V3/GND 是否通电
+17:13:51.173 -> [flow] 注意：光流 MISO = GPIO12（MTDI 捆扎脚）。插上模块后若串口刷屏
+17:13:51.206 ->        "invalid header: 0xffffffff" 并无限重启，说明 Flash 被切到 1.8V ——
+17:13:51.206 ->        需烧 eFuse 锁 3.3V，或给 MISO 加 10k 下拉 + 串 330Ω（见 Docs 里 eFuse 方案）。
+17:13:51.206 -> [flow] 未检测到 PMW3901（ID=0xFF INV=0xFF，期望 0x49/0xB8）：检查光流模块是否插好、CS=GPIO15、3V3 供电
+17:13:51.237 -> [sensors] baro=1 mag=1 tof=0 flow=0
+17:13:51.237 -> [boot] rc_ext
+17:13:51.237 -> [rc_ext] 实体遥控：自动识别（先试 CRSF @420000，600 ms 无帧再试 SBUS @100000）UART1 RX=4
+17:13:51.237 -> [rc_ext] 通道映射：油门=CH3 横滚=CH1 俯仰=CH2 偏航=CH4 解锁=CH5（>50% 视为解锁）
+17:13:51.237 -> [boot] adc ok
+17:13:51.237 -> [boot] disarm
+17:13:51.237 -> [boot] wifi
+17:13:51.455 -> AP IP: 192.168.4.1
+17:13:51.455 -> [boot] web ok
+17:13:51.455 -> Ready. Open http://192.168.4.1/
+17:13:51.455 -> 
+17:13:51.455 ->         _
+17:13:51.455 ->        / \       耀坤飞控 · YaoKun Drone
+17:13:51.455 ->       /___\      串口命令行接口 (CLI)
+17:13:51.455 ->      |     |     固件 v1.3-fk
+17:13:51.455 -> 
+17:13:51.455 ->   原作者：耀坤智联 YaoKunS   https://github.com/YaoKunS/ESP32-Drone
+17:13:51.455 ->   改版  ：https://github.com/blgjsy/CF-Drone
+17:13:51.502 ->   提示  ：help 查看命令总览，help <命令> 查看单条详情；参数修改后记得 save
+17:13:51.502 -> 
+17:13:51.502 -> 输入 help 查看命令总览，help <命令> 查看单条详情；参数修改后记得 save
+17:13:51.502 -> > [boot] setup done
+17:14:48.875 -> Guru Meditation Error: Core  0 panic'ed (StoreProhibited). Exception was unhandled.
+17:14:48.875 -> 
+17:14:48.875 -> Core  0 register dump:
+17:14:48.875 -> PC      : 0x40091855  PS      : 0x00060433  A0      : 0x80091148  A1      : 0x3ffd96c0  
+17:14:48.875 -> A2      : 0x3ffe17c8  A3      : 0x00000604  A4      : 0x00000280  A5      : 0x00060423  
+17:14:48.908 -> A6      : 0x3ffdb9e8  A7      : 0x3ffb6e24  A8      : 0x00000680  A9      : 0x00000007  
+17:14:48.908 -> A10     : 0x00000003  A11     : 0x3ffe0454  A12     : 0x979b0650  A13     : 0x3ffe0478  
+17:14:48.908 -> A14     : 0x3ffe04a0  A15     : 0x979b0650  SAR     : 0x00000019  EXCCAUSE: 0x0000001d  
+17:14:48.908 -> EXCVADDR: 0x979b065c  LBEG    : 0x40088d85  LEND    : 0x40088da7  LCOUNT  : 0x00000000  
+17:14:48.908 -> 
+17:14:48.908 -> 
+17:14:48.908 -> Backtrace: 0x40091852:0x3ffd96c0 0x40091145:0x3ffd96e0 0x400912b4:0x3ffd9700 0x4008293b:0x3ffd9720 0x40082955:0x3ffd9750 0x40082621:0x3ffd9770 0x4008264d:0x3ffd9790 0x4009265d:0x3ffd97b0 0x401034c4:0x3ffd97d0 0x401047e9:0x3ffd97f0 0x40108c7a:0x3ffd9810 0x400dd7d1:0x3ffd9850 0x400dd945:0x3ffd9870 0x400dfc04:0x3ffd9890 0x400e048a:0x3ffd9960 0x400e0841:0x3ffd99a0 0x400e0901:0x3ffd99e0 0x400dd8d2:0x3ffd9a00 0x400debbb:0x3ffd9a30 0x400dec87:0x3ffd9a70 0x4008cc09:0x3ffd9ab0
+17:14:48.979 -> 
+17:14:48.979 -> 
+17:14:48.979 -> 
+17:14:48.979 -> 
+17:14:48.979 -> ELF file SHA256: 091bb0edf
+17:14:48.979 -> 
+17:14:49.153 -> Rebooting...
+17:14:49.153 -> ets Jul 29 2019 12:21:46
+17:14:49.153 -> 
+17:14:49.153 -> rst:0xc (SW_CPU_RESET),boot:0x33 (SPI_FAST_FLASH_BOOT)
+17:14:49.153 -> configsip: 0, SPIWP:0xee
+17:14:49.153 -> clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+17:14:49.153 -> mode:DIO, clock div:1
+17:14:49.153 -> load:0x3fff0030,len:4876
+17:14:49.153 -> ho 0 tail 12 room 4
+17:14:49.153 -> load:0x40078000,len:16532
+17:14:49.153 -> load:0x40080400,len:3500
+17:14:49.153 -> entry 0x400805b4
+17:14:49.742 -> Boot...
+17:14:49.742 -> IDENTITY: ============================================
+17:14:49.775 -> IDENTITY:   微辣火龙果 2.0 飞控（耀坤自研飞控适配版） MildlySpicyDragon
+17:14:49.775 -> IDENTITY:   Version : v1.3-fk
+17:14:49.775 -> IDENTITY:   Board   : HLG 2.0 (ESP32 classic, single LED)
+17:14:49.775 -> IDENTITY:   Source  : 20260613
+17:14:49.775 -> IDENTITY:   Fork    : https://github.com/blgjsy/CF-Drone
+17:14:49.775 -> IDENTITY:   Built   : Nov 28 2026 17:07:51
+17:14:49.775 -> IDENTITY:   Author  : 硬件设计 微辣火龙果（malagis）· 固件适配 耀坤智联
+17:14:49.808 -> IDENTITY:   BiliBili : 微辣火龙果  https://space.bilibili.com/544479100
+17:14:49.808 -> IDENTITY:   OSHWHub  : 微辣火龙果  https://oshwhub.com/malagis/esp32-mini-plane
+17:14:49.808 -> IDENTITY:   Taobao   : 耀坤智联  https://shop35432590.taobao.com/
+17:14:49.808 -> IDENTITY:   GitHub   : https://github.com/YaoKunS/ESP32-Drone
+17:14:49.808 -> IDENTITY: ============================================
+17:14:49.841 -> [boot] 芯片 ESP32-D0WD-V3  核心 2  主频 240 MHz  Flash 4 MB  复位原因：异常复位（崩溃）
+17:14:49.841 -> [boot] 板型：PCB_HLG_V2（火龙果 HLG 2.0，引脚按厂家 V1.3 实测定义）
+17:14:49.841 -> [boot]       IMU: SPI 座 18/19/23/5（本板 9250 插这里）或 I2C 排母 21/22
+17:14:49.841 -> [boot]       电机 32/33/27/26  单灯 GPIO2  电压 35  蜂鸣器 25  激光 16/17
+17:14:49.875 -> [boot]       光流 SPI 12/13/14/15（GPIO12=MTDI 捆扎脚，见 Docs/eFuse 方案）
+17:14:49.875 -> [led] 单灯板型：LEDC attach 成功（GPIO2）
+17:14:49.875 -> [boot] led ok
+17:14:49.875 -> [boot] buzzer ok
+17:14:49.875 -> LEDC attach: 1 1 1 1
+17:14:49.875 -> [boot] motor ok
+17:14:49.875 -> [boot] imu begin
+17:14:49.875 -> IMU axis map: SPI 6500-family (WHO=0x70) -> swap + flipX + flipY
+17:14:49.907 -> MPU6500 WHO_AM_I=0x70
+17:14:49.907 -> Detected MPU6500/MPU9250 (SPI, 火龙果 2.0 的 IMU 插座)
+17:14:49.907 -> [boot] gyro calibrating
+17:14:49.946 -> Calibrating gyro... keep still
+17:14:50.946 -> [imu] 陀螺零偏已更新：-5.748 +0.679 +0.354 °/s（500/500 样本，静止波动 0.610 °/s）
+17:14:50.946 -> Gyro calibration done
+17:14:50.946 -> [imu] 校准后首帧：a=-0.000 -0.029 +1.058 g（模长 1.058） g=-0.01 -0.11 +0.07 °/s
+17:14:50.946 -> [boot] gyro done
+17:14:50.946 -> [boot] ahrs ok
+17:14:50.946 -> [boot] load params
+17:14:50.946 -> [boot] params ok
+17:14:50.946 -> [boot] ⚠ 调试模式：开启（禁用锁定）——跳过解锁检查与自动安全上锁
+17:14:50.986 -> [boot]    台架调试请务必拆桨；飞行前执行 debug off 恢复正常锁定
+17:14:50.986 -> [boot] sensors
+17:14:51.020 -> [tof] VL53L1X 初始化失败：I2C1（SDA=16 SCL=17）地址 0x29 无应答，检查模块是否插好、3V3/GND 是否通电
+17:14:51.020 -> [flow] 注意：光流 MISO = GPIO12（MTDI 捆扎脚）。插上模块后若串口刷屏
+17:14:51.053 ->        "invalid header: 0xffffffff" 并无限重启，说明 Flash 被切到 1.8V ——
+17:14:51.053 ->        需烧 eFuse 锁 3.3V，或给 MISO 加 10k 下拉 + 串 330Ω（见 Docs 里 eFuse 方案）。
+17:14:51.053 -> [flow] 未检测到 PMW3901（ID=0xFF INV=0xFF，期望 0x49/0xB8）：检查光流模块是否插好、CS=GPIO15、3V3 供电
+17:14:51.053 -> [sensors] baro=1 mag=1 tof=0 flow=0
+17:14:51.095 -> [boot] rc_ext
+17:14:51.095 -> [rc_ext] 实体遥控：自动识别（先试 CRSF @420000，600 ms 无帧再试 SBUS @100000）UART1 RX=4
+17:14:51.095 -> [rc_ext] 通道映射：油门=CH3 横滚=CH1 俯仰=CH2 偏航=CH4 解锁=CH5（>50% 视为解锁）
+17:14:51.095 -> [boot] adc ok
+17:14:51.095 -> [boot] disarm
+17:14:51.095 -> [boot] wifi
+17:14:51.275 -> AP IP: 192.168.4.1
+17:14:51.275 -> [boot] web ok
+17:14:51.308 -> Ready. Open http://192.168.4.1/
+17:14:51.308 -> 
+17:14:51.308 ->         _
+17:14:51.308 ->        / \       耀坤飞控 · YaoKun Drone
+17:14:51.308 ->       /___\      串口命令行接口 (CLI)
+17:14:51.308 ->      |     |     固件 v1.3-fk
+17:14:51.308 -> 
+17:14:51.308 ->   原作者：耀坤智联 YaoKunS   https://github.com/YaoKunS/ESP32-Drone
+17:14:51.308 ->   改版  ：https://github.com/blgjsy/CF-Drone
+17:14:51.308 ->   提示  ：help 查看命令总览，help <命令> 查看单条详情；参数修改后记得 save
+17:14:51.344 -> 
+17:14:51.344 -> 输入 help 查看命令总览，help <命令> 查看单条详情；参数修改后记得 save
+17:14:51.344 -> > [boot] setup done
+17:15:19.338 -> ──────── IMU ────────
+17:15:19.370 -> 加速度：-0.000  -0.000  0.000 g（模长 0.000）
+17:15:19.370 -> 角速度：-0.68  5.75  -0.35 °/s
+17:15:19.370 -> 姿态：横滚 -159.46°  俯仰 -35.54°  偏航 -165.18°
+17:15:19.370 -> 滤波器：Mahony
+17:15:19.370 -> 静止判断：运动（用于自动水平校准）
+17:15:19.370 -> ⚠ 加速度模长接近 0：滤波器没有重力参考，姿态会持续漂移，且永远不会判为静止。
+17:15:19.370 ->    请执行 imu raw 看寄存器：PWR_MGMT_2 的 bit3~5 非 0 = 加速度轴被禁用。
+17:15:19.413 -> > ──────── IMU 寄存器转储 ────────
+17:15:43.247 -> WHO_AM_I=0x00（0x70/0x71=MPU6500/9250）
+17:15:43.247 -> PWR_MGMT_1=0x00（bit6=1 表示还在睡眠）PWR_MGMT_2=0x00（bit3~5=1 表示禁用加速度轴）
+17:15:43.247 -> USER_CTRL=0x00（bit4=1 表示 I2C 从接口已关闭）GYRO_CONFIG=0x00 ACCEL_CONFIG=0x00
+17:15:43.247 -> ACCEL_CONFIG2=0x00 CONFIG=0x00
+17:15:43.247 -> MISO 空闲电平=0（1=悬空/未插，0=被拉低）  WHO_AM_I 连读 8 次：0 次有效（末次 0x00）
+17:15:43.280 -> ⚠ 所有寄存器都读成 0x00：SPI 上没有任何器件在驱动 MISO（模块没供电 / 没插到底 / CS 没接上）
+17:15:43.280 ->    这不是配置问题：imu reset 也一定失败，先查 3V3 与模块插座，或换一块 IMU 模块
+17:15:43.280 -> 突发读 0x3B：ax=0 ay=0 az=0  gx=0 gy=0 gz=0
+17:15:43.280 -> 单读 0x3B..0x40：00 00 00 00 00 00
+17:15:43.280 -> 陀螺零偏：-5.748 +0.679 +0.354 °/s（calibrateGyro 的结果）
+17:15:43.317 -> ⚠ 三个加速度轴原始值全为 0：优先看 PWR_MGMT_2 / 芯片型号 / 模块焊接
+17:15:43.317 -> >
