@@ -811,6 +811,8 @@ void Mpu6050::calibrateGyro(uint16_t samples, uint16_t delay_ms) {
 bool Mpu6050::read(ImuSample *out) {
     int16_t ax, ay, az, gx, gy, gz;
     if (!readRaw(&ax, &ay, &az, &gx, &gy, &gz)) return false;
+    // 同 Mpu6500::read：六轴原始值全 0 是「没有芯片在应答」，不是有效样本。
+    if (ax == 0 && ay == 0 && az == 0 && gx == 0 && gy == 0 && gz == 0) return false;
     const float a_scale = 8.0f / 32768.0f;
     const float g_scale = 2000.0f / 32768.0f;
     float ax_g = ax * a_scale, ay_g = ay * a_scale, az_g = az * a_scale;
@@ -926,6 +928,12 @@ void Mpu6500::calibrateGyro(uint16_t samples, uint16_t delay_ms) {
 bool Mpu6500::read(ImuSample *out) {
     int16_t ax, ay, az, gx, gy, gz;
     if (!readRaw(&ax, &ay, &az, &gx, &gy, &gz)) return false;
+    // 六个原始字全 0 ⇒ 总线上没有东西在回数据（MISO 被 detach/拉低、芯片掉电或在睡眠）。
+    // 静止时三轴加速度至少有一个轴是 ~1 g（几千个 LSB），六轴同时精确为 0 物理上不可能。
+    // 以前全 0 也返回 true：g_imu_last_ok_ms 被刷新，于是「IMU 数据 xx ms 前更新 ✓」和
+    // 「2 s 无新样本才自动重连」全部误判为正常，姿态却靠纯陀螺积分继续漂。
+    // 注意 calibrateGyro() 直接调 readRaw()，不受这里影响。
+    if (ax == 0 && ay == 0 && az == 0 && gx == 0 && gy == 0 && gz == 0) return false;
     const float a_scale = 8.0f / 32768.0f;
     const float g_scale = 2000.0f / 32768.0f;
     float ax_g = ax * a_scale, ay_g = ay * a_scale, az_g = az * a_scale;

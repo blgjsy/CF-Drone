@@ -828,10 +828,12 @@ arduino-cli lib install "VL53L1X"        # Pololu 版 1.3.1
 
 | 平台 | 全局 `SPI`（IMU 用） | 光流用的独立总线 |
 | --- | --- | --- |
-| 经典 ESP32 | HSPI（bus 2） | `VSPI`（bus 3） |
-| ESP32-S3 / C3 / C6 | HSPI（bus 1） | `FSPI`（bus 0） |
+| 经典 ESP32 | `VSPI`（bus 3） | `HSPI`（bus 2） |
+| ESP32-S3 / C3 / C6 | `FSPI`（bus 0） | `HSPI`（bus 1） |
 
-宏 `kFlowSpiBus` 在 `sensors.ino` 顶部按 `defined(VSPI)` / `defined(FSPI)` 自动选择，两条总线互不干扰。
+宏 `kFlowSpiBus` 在 `sensors.ino` 顶部按 `defined(HSPI)` 优先选 HSPI（经典 ESP32 就是 bus 2；S3 是 bus 1），并带编译期防呆 `#if CONFIG_IDF_TARGET_ESP32 && (kFlowSpiBus == VSPI) #error …`，两条总线互不干扰。
+
+> 🛠️ **2026-12-26 复核更正（这张表以前写反了，而且真的把 IMU 打死了）**：以前这里写「经典 ESP32 全局 SPI = HSPI、光流 = VSPI」——正好反了。Arduino-ESP32 的全局 `SPI` 在经典 ESP32 上就是 **VSPI**（`SPI.cpp`：`#if CONFIG_IDF_TARGET_ESP32 SPIClass SPI(VSPI); #else SPIClass SPI(FSPI); #endif`）。光流的 `SPIClass(kFlowSpiBus)` 一旦也选 VSPI，两者就是**同一个 `spi_t`**：`flowBegin()` 把 SCK/MISO/MOSI 改到 14/12/13，探测失败后 `end()` 把 MISO 输入 detach、`spiStopBus()` 清零外设寄存器；全局 `SPI._spi` 仍然非空，`SPI.begin()` 直接 return、`beginTransaction()` 也不会重接引脚 → 之后 IMU 全读 `0x00`。**2026-11-28 的「IMU 掉线」根因就是这个**（详见 `复核报告_IMU掉线与堆崩溃_20261226.md`）。以后换板/换 core 版本，先确认 `SPI` 默认是哪个 host 再选 `kFlowSpiBus`。
 
 **③ 开机自检日志怎么读。** `sensorsBegin()` 会打印每个传感器的结论：
 
@@ -886,7 +888,11 @@ writeReg(0x1D, 0x03);   // ACCEL_CONFIG2：加速度 DLPF 41 Hz，抑制电机�
 **⑦ 网页状态卡现在显示固件身份。** 遥测 JSON 增加 `ver` 与 `build` 两个字段，页面控制卡上多一行 `固件: v1.3-fk · Nov 22 2026 15:47:03`——排查问题时先看这一行，能立刻确认"烧进去的到底是不是我刚编的那一版"。
 
 控制页中间那栏还多了一块**姿态仪表**（与设置页同一套绘制逻辑、独立的 canvas），横滚/俯仰/偏航数字一起显示，不用再切到设置页看姿态；中栏宽度也从 360 px 放宽到 470 px 上限，并且数值列允许换行——以前固件号（含编译时间）、故障原因、遥控源都被 `text-overflow: ellipsis` 截成「…」。
-**⑧ 欠压会让 IMU「跑一会儿就掉线」，而且能把堆内存写坏。** 现场日志顺序很典型：开机一切正常（`WHO_AM_I=0x70`、零偏 `-5.76 / +0.68 / +0.37 °/s`、首帧 `模长 1.057 g`），连上网页几十秒后 `imu` 的加速度突然变全 0、`imu raw` 全读 `0x00` 且 `MISO 空闲电平=0`，随后 Core 0 `StoreProhibited` panic，backtrace 落在 `remove_free_block`（TLSF 空闲链表）← `tlsf_malloc` ← `mem_malloc` ← `pbuf_alloc` ← `tcp_write` ← AsyncTCP / WebSocket。
+> ⚠️ **2026-12-26 复核：这一节的归因有误，读之前先看 [复核报告](复核报告_IMU掉线与堆崩溃_20261226.md)。**
+> - 「开机正常 → 之后 IMU 全 0」**不是欠压**：光流 `SPIClass` 与 IMU 的全局 `SPI` 同挂 VSPI，`flowBegin()` 探测失败后 `end()` 把 MISO 输入 detach，此后 IMU 全读 `0x00`（已改挂 HSPI 修复，见 §10.7 ② 的勘误）。
+> - 「欠压把堆写坏」**没有被证实**，只是候选假设（`sen` 的 0 Pa、3.27 V 都不在 `log.txt` 里）。下面这些改动作为防御措施仍保留，但别把「欠压」当已确定的根因。
+
+**⑧（2026-12-26 复核：归因已更正）当时怀疑「欠压会让 IMU 掉线、把堆写坏」的现场记录：** 日志顺序很典型：开机一切正常（`WHO_AM_I=0x70`、零偏 `-5.76 / +0.68 / +0.37 °/s`、首帧 `模长 1.057 g`），连上网页几十秒后 `imu` 的加速度突然变全 0、`imu raw` 全读 `0x00` 且 `MISO 空闲电平=0`，随后 Core 0 `StoreProhibited` panic，backtrace 落在 `remove_free_block`（TLSF 空闲链表）← `tlsf_malloc` ← `mem_malloc` ← `pbuf_alloc` ← `tcp_write` ← AsyncTCP / WebSocket。
 
 这不是网页库的 bug，也不是滤波器问题：`setup()` 里原来第一句就**关掉了欠压复位**（`REG_CLR_BIT(RTC_CNTL_BROWN_OUT_REG, RTC_CNTL_BROWN_OUT_ENA)`，照搬 flix「怕电机浪涌误复位」的做法）。电池只有 3.27 V 时，WiFi 发射峰值电流把 3V3 拉到门限以下——芯片不复位，但 RAM 保持不住，堆管理器的空闲链表被写成非法地址（`0x979b0650`），于是在随机时刻 panic；同一时刻板载 IMU（SPI）与 MS5611（`压力 0 Pa`）因掉压「半死」，MISO 被拉低，所以所有寄存器都读成 `0x00`。外接的 QMC5883L 仍在正常出数（它挂 I2C 且供电余量大），正好形成对照。
 
@@ -907,7 +913,7 @@ IMU 数据：3 ms 前更新 ✓            ← 掉压/接触不良时会变成�
 
 现场处置顺序：① 换满电电池（≥3.8 V）或只用 USB 供电复测；② 看开机日志的 `[boot] 电池：` 与 `复位原因：`；③ 若仍复现，用万用表带载量 3V3（WiFi 连接瞬间）与 5V，重点查 3V3 LDO 与 IMU 排母供电针。
 
-> 📄 这次故障的完整现场记录（串口原文、backtrace 解码、已排除项、验证清单）整理在 [Docs/疑难记录_IMU掉线与堆崩溃_20261128.md](Docs/疑难记录_IMU掉线与堆崩溃_20261128.md)。
+> 📄 这次故障的完整现场记录（串口原文、backtrace 解码、已排除项、验证清单）整理在 [疑难记录_IMU掉线与堆崩溃_20261128.md](疑难记录_IMU掉线与堆崩溃_20261128.md)；**2026-12-26 的复核结论与更正**见 [复核报告_IMU掉线与堆崩溃_20261226.md](复核报告_IMU掉线与堆崩溃_20261226.md)。
 
 
 
@@ -1105,7 +1111,7 @@ PSRAM：ESP32-S3 R8N8 开发板自带 PSRAM，工具里按板卡实际情况设�
 
 | 优先级   | 项目                             | 说明                                                                                            |
 | ----- | ------------------------------ | --------------------------------------------------------------------------------------------- |
-| **高** | ~~VL53L1X + PMW3901 悬停~~ ✅ | **已接入**（`sensors.ino`）。激光测距 + 光流都能给出高度与水平速度，光流驱动自带并挂在**独立 `SPIClass`（VSPI）**上，与 IMU 的全局 HSPI 互不干扰；要做定点闭环还差位置环与光流标定，详见 §10.7。识别不到模块时用 `tof probe` / `flow probe` 定位。 |
+| **高** | ~~VL53L1X + PMW3901 悬停~~ ✅ | **已接入**（`sensors.ino`）。激光测距 + 光流都能给出高度与水平速度，光流驱动自带并挂在**独立 `SPIClass`（HSPI）**上，与 IMU 的全局 SPI（VSPI）互不干扰；要做定点闭环还差位置环与光流标定，详见 §10.7。识别不到模块时用 `tof probe` / `flow probe` 定位。 |
 | **高** | ~~气压计定高~~ ✅ | **已实现**（`alt_hold.ino`，MS5611 + 激光优先，高度闭环 + 垂直速度阻尼，增益可在线调）。缺失的是气压定高的自动起飞/降落流程。 |
 | ~~中~~ | ~~SBUS 接收机支持~~ ✅ | **v1.3 已实现**：`rc_ext.ino` 同时支持 SBUS 与 ELRS-CRSF 并在 GPIO4 上自动识别，识别成功即锁定；SBUS 100 Hz / CRSF 高至 250 Hz 都能被 `cmd_timeout_ms` 覆盖。 |
 | 中     | QMC5883L 磁罗盘融合                 | 现在只把磁罗盘读数上报为 `hdg`，没进姿态解算。要做磁融合得先做硬磁/软磁校准（电机电流、扬声器磁铁干扰大）。                        |

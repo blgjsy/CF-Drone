@@ -384,24 +384,38 @@ void tofProbe() {
 // ============================================================================
 // PMW3901 光流（SPI，独立总线）
 //   为什么不用现成的 Bitcraze_PMW3901 库：那个库内部**硬编码全局 SPI 对象**，
-//   而火龙果 2.0 的 IMU 已经占住全局 SPI（HSPI，SCK18/MISO19/MOSI23/CS5），
+//   而火龙果 2.0 的 IMU 已经占住全局 SPI（经典 ESP32 上是 VSPI = SPI3_HOST，
+//   SCK18/MISO19/MOSI23/CS5），
 //   光流又固定接在另外 4 个脚上（CLK14/MISO12/MOSI13/CS15）。同一个 SPI 对象
 //   没法同时服务两组脚——改脚位就会把 IMU 打死（姿态全 0、控制循环停摆）。
-//   这里自带一个只用 60 行的驱动，并挂在**独立的 SPIClass 实例（VSPI）**上，
+//   这里自带一个只用 60 行的驱动，并挂在另一条硬件总线上（HSPI / SPI2_HOST），
 //   两条总线各走各的，IMU 与光流可以同时在线。
 //   寄存器初始化序列参考 Bitcraze_PMW3901（MIT），附加读数带 suqality(0x07)。
 // ============================================================================
 #if kEnableFlow
 // 光流用哪条 SPI 硬件总线：必须避开全局 SPI 实例占用的那条。
-//   经典 ESP32：全局 SPI = HSPI(2)，另有 VSPI(3) 可用。
-//   ESP32-S3/C3 等：全局 SPI = HSPI(=SPI3_HOST)，另有 FSPI(=SPI2_HOST) 可用。
-// 所以这里按芯片挑一个「非全局」的总线号；宏名在各平台不一致，故用 defined() 兜底。
-#if defined(VSPI)
-  #define kFlowSpiBus VSPI          // 经典 ESP32
+// 以 arduino-esp32 3.3.12 的 libraries/SPI/src/SPI.cpp:354-358 为准：
+//   ESP32 经典款：SPIClass SPI(VSPI)  → SPI3_HOST，IMU 用的正是它（18/19/23/5）
+//   ESP32-S3 等 ：SPIClass SPI(FSPI)  → SPI2_HOST
+// 所以光流要选另一条总线：经典 ESP32 用 HSPI(2)，S3 用 HSPI(1)=SPI3_HOST。
+// 经典 ESP32 的 HSPI 默认脚位恰好就是光流插座（14/12/13/15）。
+//
+// ⚠ 2026-11-28 的版本这里写成了「VSPI」，和 IMU 的全局 SPI 是**同一条 SPI3**：
+//   s_flow_spi.begin(14,12,13,15) 会把 SPI3 的 MISO 输入从 GPIO19 改接到 GPIO12，
+//   光流探测失败调用的 s_flow_spi.end() 又把它 detach 成常量 0、并 spiStopBus()
+//   清零 SPI3 寄存器 → 之后 IMU 永远读 0x00。这就是「IMU 跑一会儿就掉线」的根因
+//   （复核见 复核报告_IMU掉线与堆崩溃_20261226.md，第 2 节）。
+#if defined(HSPI)
+  #define kFlowSpiBus HSPI          // 经典 ESP32：2(SPI2_HOST)；S3：1(SPI3_HOST)
 #elif defined(FSPI)
-  #define kFlowSpiBus FSPI          // S3 / C3 / C6 …
+  #define kFlowSpiBus FSPI          // 仅在没有 HSPI 的型号上兜底
 #else
   #define kFlowSpiBus 1             // 兜底：SPI2_HOST
+#endif
+
+// 编译期防呆：经典 ESP32 上全局 SPI 就是 VSPI，光流若再选 VSPI 会打死 IMU
+#if CONFIG_IDF_TARGET_ESP32 && (kFlowSpiBus == VSPI)
+  #error "kFlowSpiBus 不能是 VSPI：Arduino-ESP32 的全局 SPI 就是 VSPI（IMU 在用），光流要用 HSPI"
 #endif
 static SPIClass s_flow_spi(kFlowSpiBus);       // 与 IMU 的全局 SPI 互不干扰
 static uint32_t s_flow_last_ms = 0;
@@ -504,7 +518,7 @@ static bool flowBegin() {
 
   pinMode(kFlowCsPin, OUTPUT);
   digitalWrite(kFlowCsPin, HIGH);
-  // VSPI 挂到光流插座（GPIO 矩阵可任意映射）——全局 SPI（HSPI）留给 IMU
+  // HSPI 挂到光流插座（经典 ESP32 的 HSPI 默认脚位就是 14/12/13/15）
   s_flow_spi.begin(kFlowSpiClk, kFlowSpiMiso, kFlowSpiMosi, kFlowCsPin);
   s_flow_bus_ready = true;
 
