@@ -40,7 +40,7 @@
 | 动力 | 4 路 LEDC 硬件 PWM，20 kHz / 10 bit |
 | 通信 | WiFi SoftAP + WebSocket + HTTP（单页前端全内嵌，无外部资源） |
 | 存储 | NVS 命名空间 `"drone"` 保存参数 |
-| 扩展传感器 | MS5611（气压）、QMC5883L（磁）、VL53L1X（激光）、PMW3901（光流，独立 VSPI） |
+| 扩展传感器 | MS5611（气压）、QMC5883L（磁）、VL53L1X（激光）、PMW3901（光流，独立 HSPI；2026-12-26 由 VSPI 纠正，原来与 IMU 的全局 SPI 撞总线） |
 | 实体遥控 | SBUS / ELRS-CRSF 双协议自动识别（GPIO4 单脚） |
 | 第三方库 | `ESPAsyncWebServer` + `AsyncTCP`（S3 建议用 esphome/AsyncTCP master） |
 | 开发环境 | Arduino IDE 2.x（esp32 core ≥ 2.0.14）/ Arduino CLI / PlatformIO |
